@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2X COMBO - Burgz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --primary: #5b0e5c; }
+        body { font-family: 'Inter', sans-serif; background-color: #fff; -webkit-tap-highlight-color: transparent; }
+        .bg-primary { background-color: var(--primary); }
+        .text-primary { color: var(--primary); }
+        .btn-plus-minus {
+            width: 32px; height: 32px;
+            border: 1px solid #e4e4e7;
+            border-radius: 9999px;
+            display: flex; align-items: center; justify-content: center;
+            color: #71717a; transition: all 0.2s;
+        }
+        .btn-plus-minus:active { transform: scale(0.9); background-color: #f4f4f5; }
+    </style>
+</head>
+<body class="antialiased text-slate-900">
+
+    <header class="sticky top-0 z-50 bg-primary text-white px-4 py-3 shadow-sm">
+        <div class="max-w-lg mx-auto flex items-center justify-between">
+            <button onclick="window.history.back()" class="flex items-center gap-1 text-xs font-bold uppercase tracking-wider">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                Voltar
+            </button>
+            <div class="relative">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-white text-primary text-[10px] font-black rounded-full h-4 w-4 flex items-center justify-center hidden">0</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-lg mx-auto pb-40">
+        <section class="p-4 flex gap-4 border-b border-slate-50">
+            <div class="w-32 h-32 flex-shrink-0">
+                <img src="https://www.burgz-deliivery.com/images/combo1.webp" class="w-full h-full object-cover rounded-2xl shadow-sm" alt="Combo">
+            </div>
+            <div class="flex flex-col justify-center">
+                <h1 class="text-lg font-extrabold text-primary leading-tight">2X COMBO - Crispy Bacon em dobro + 2X Coca-Cola + 2X Fritas</h1>
+                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed line-clamp-3">Pão de hambúrguer, 3x Hambúrguer artesanal 120g, Cebola Crispy, Cheddar, Barbecue, Alface, Tomate e molho da casa.</p>
+                <div class="flex items-center gap-2 mt-2">
+                    <span class="text-slate-400 line-through text-xs font-medium">R$ 79,90</span>
+                    <span class="text-primary font-black text-xl">R$ 38,60</span>
+                </div>
+            </div>
+        </section>
+
+        <div id="lista-adicionais" class="p-4 space-y-6"></div>
+
+        <div class="px-4">
+            <h3 class="text-sm font-bold mb-2">Alguma observação?</h3>
+            <textarea id="obs" maxlength="140" class="w-full bg-slate-50 border-none rounded-2xl p-4 text-sm h-28 focus:ring-2 focus:ring-purple-200 outline-none placeholder:text-slate-400" placeholder="Ex: tirar cebola, ponto da carne..."></textarea>
+        </div>
+    </main>
+
+    <footer class="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-md border-t border-slate-100 p-4 z-40">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-4">
+            <div class="flex flex-col">
+                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Total</span>
+                <span id="valor-total" class="text-xl font-black text-primary">R$ 38,60</span>
+            </div>
+            <button onclick="finalizarPedido()" class="flex-1 bg-primary text-white font-bold py-4 rounded-2xl shadow-lg shadow-purple-200 active:scale-95 transition-transform text-sm uppercase tracking-wider">
+                Finalizar Pedido
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // LISTA REAL DE PRODUTOS EXTRAÍDA DO SEU HTML ORIGINAL
+        const menuData = [
+            {
+                titulo: "Extras:",
+                limite: 1,
+                items: [
+                    { nome: "BATATA CLÁSSICA", preco: 0, label: "Grátis no 1º pedido" },
+                    { nome: "BATATA CHEDDAR E BACON", preco: 0, label: "Grátis no 1º pedido" },
+                    { nome: "BATATA COM PÁPRICA PICANTE", preco: 0, label: "Grátis no 1º pedido" },
+                    { nome: "BATATA COM CATUPIRY", preco: 0, label: "Grátis no 1º pedido" },
+                    { nome: "GELÉIA DE PIMENTA", preco: 0, label: "Grátis no 1º pedido" },
+                    { nome: "GELÉIA DE BACON", preco: 0, label: "Grátis no 1º pedido" }
+                ]
+            },
+            {
+                titulo: "Milk Shakes:",
+                limite: 1,
+                items: [
+                    { nome: "MILK SHAKE DE CHOCOLATE", preco: 8.60, label: "Apenas no 1º pedido" },
+                    { nome: "MILK SHAKE DE MORANGO", preco: 12.80, label: "Apenas no 1º pedido" },
+                    { nome: "MILK SHAKE DE BAUNILHA", preco: 10.90, label: "Apenas no 1º pedido" },
+                    { nome: "MILK SHAKE DE OVOMALTINE", preco: 14.90, label: "Apenas no 1º pedido" }
+                ]
+            },
+            {
+                titulo: "Sobremesas:",
+                limite: 1,
+                items: [
+                    { nome: "BROWNIE", preco: 4.90, label: "Apenas no 1º pedido" },
+                    { nome: "COOKIE RECHEADO", preco: 5.90, label: "Apenas no 1º pedido" },
+                    { nome: "MINI CHURROS", preco: 6.90, label: "Apenas no 1º pedido" },
+                    { nome: "PETIT GATEAU", preco: 8.90, label: "Apenas no 1º pedido" },
+                    { nome: "PUDIM NO POTE", preco: 4.90, label: "Apenas no 1º pedido" }
+                ]
+            }
+        ];
+
+        let basePrice = 38.60;
+        let escolhas = {};
+
+        function render() {
+            const container = document.getElementById('lista-adicionais');
+            menuData.forEach((secao, sIdx) => {
+                let itemsHtml = '';
+                secao.items.forEach((it, iIdx) => {
+                    const id = `it-${sIdx}-${iIdx}`;
+                    escolhas[id] = 0;
+                    itemsHtml += `
+                        <div class="flex items-center justify-between py-4 border-b border-slate-50 last:border-0">
+                            <div class="flex flex-col">
+                                <span class="text-sm font-bold text-slate-700">${it.nome}</span>
+                                <span class="text-[10px] text-purple-600 font-bold uppercase tracking-tight">${it.label}</span>
+                                ${it.preco > 0 ? `<span class="text-xs text-slate-400 font-medium">+ R$ ${it.preco.toFixed(2).replace('.', ',')}</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <button onclick="alterar(${sIdx}, ${iIdx}, -1)" class="btn-plus-minus text-lg">−</button>
+                                <span id="qtd-${id}" class="text-sm font-black w-4 text-center">0</span>
+                                <button onclick="alterar(${sIdx}, ${iIdx}, 1)" class="btn-plus-minus text-primary text-lg">+</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML += `
+                    <div class="bg-white border border-slate-100 rounded-3xl overflow-hidden shadow-sm">
+                        <div class="bg-slate-50/50 px-5 py-4 flex justify-between items-center border-b border-slate-100">
+                            <div>
+                                <h3 class="text-sm font-black text-primary uppercase">${secao.titulo}</h3>
+                                <p class="text-[10px] text-slate-400 font-bold">Escolha até ${secao.limite} opção</p>
+                            </div>
+                            <span id="badge-${sIdx}" class="bg-white px-2 py-1 rounded-lg text-[10px] font-black text-slate-300">0/${secao.limite}</span>
+                        </div>
+                        <div class="px-5">${itemsHtml}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function alterar(sIdx, iIdx, val) {
+            const id = `it-${sIdx}-${iIdx}`;
+            const secao = menuData[sIdx];
+            
+            let totalNaSecao = 0;
+            secao.items.forEach((_, idx) => totalNaSecao += escolhas[`it-${sIdx}-${idx}`]);
+
+            if (val === 1 && totalNaSecao >= secao.limite) return;
+            if (val === -1 && escolhas[id] <= 0) return;
+
+            escolhas[id] += val;
+            document.getElementById(`qtd-${id}`).innerText = escolhas[id];
+            
+            atualizarTotal();
+        }
+
+        function atualizarTotal() {
+            let adicional = 0;
+            let totalItens = 0;
+            
+            menuData.forEach((secao, sIdx) => {
+                let subTotal = 0;
+                secao.items.forEach((it, iIdx) => {
+                    const q = escolhas[`it-${sIdx}-${iIdx}`];
+                    adicional += (q * it.preco);
+                    subTotal += q;
+                    totalItens += q;
+                });
+                const b = document.getElementById(`badge-${sIdx}`);
+                b.innerText = `${subTotal}/${secao.limite}`;
+                b.className = subTotal > 0 ? "bg-primary/10 px-2 py-1 rounded-lg text-[10px] font-black text-primary" : "bg-white px-2 py-1 rounded-lg text-[10px] font-black text-slate-300";
+            });
+
+            const totalFinal = basePrice + adicional;
+            document.getElementById('valor-total').innerText = `R$ ${totalFinal.toFixed(2).replace('.', ',')}`;
+            
+            const badge = document.getElementById('cart-badge');
+            badge.innerText = totalItens;
+            totalItens > 0 ? badge.classList.remove('hidden') : badge.classList.add('hidden');
+        }
+
+        function finalizarPedido() {
+            // REDIRECIONAMENTO DIRETO
+            window.location.href = "checkout.html";
+        }
+
+        render();
+    </script>
+</body>
+</html>
